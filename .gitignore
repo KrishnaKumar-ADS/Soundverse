@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+artifacts/*
+!artifacts/.gitkeep
+evals/input/*
+!evals/input/.gitkeep
+

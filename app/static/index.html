@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101311">
+  <title>Beat Agent · Soundverse</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Beat Agent home"><span class="brand-mark">B</span><span>soundverse<span class="brand-dot">.</span></span></a>
+      <div class="topbar-right"><span class="live-indicator"></span><span id="engine-label">Audio engine ready</span><span class="top-separator"></span><span class="eyebrow">Beat Agent</span></div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">An audio agent for the grid</p>
+          <h1>Make every beat<br><span>line up.</span></h1>
+          <p class="hero-copy">Analyze, edit, sync, and recreate audio with musical timing you can inspect.</p>
+        </div>
+        <div class="hero-stats" aria-label="Capabilities">
+          <div><strong>01</strong><span>Analyze</span></div><i></i><div><strong>02</strong><span>Edit</span></div><i></i><div><strong>03</strong><span>Recreate</span></div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="left-column">
+          <section class="panel upload-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Your session</p><h2>Tracks</h2></div><span class="count-pill" id="track-count">0</span></div>
+            <label class="dropzone" id="dropzone">
+              <input id="audio-input" type="file" accept="audio/wav,audio/mpeg,audio/flac,.wav,.mp3,.flac" multiple>
+              <span class="upload-icon">↑</span><span class="drop-title">Drop audio to begin</span><span class="drop-sub">WAV · MP3 · FLAC · up to 512 MB</span>
+              <span class="button button-light">Choose files</span>
+            </label>
+            <div id="track-list" class="track-list empty-list"><p>Tracks you add will appear here.</p></div>
+            <div class="engine-note"><span class="sparkle">✦</span><span id="engine-note">Signal processing measures the grid. The chat layer only interprets your edits.</span></div>
+          </section>
+
+          <section class="panel player-panel">
+            <div class="panel-heading compact"><div><p class="eyebrow">Track preview</p><h2 id="preview-title">No track selected</h2></div><button class="icon-button" id="play-preview" aria-label="Play track" title="Play / pause">▶</button></div>
+            <div class="wave-wrap"><canvas id="waveform" aria-label="Waveform with beat grid"></canvas><div class="wave-empty" id="wave-empty">Upload a track to see its waveform and beat grid.</div></div>
+            <audio id="audio-player" preload="none"></audio>
+            <div class="player-controls"><span id="play-time">00:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek audio"><span id="total-time">00:00</span></div>
+            <div class="legend"><span><i class="legend-beat"></i>Beat</span><span><i class="legend-downbeat"></i>Downbeat</span><span class="legend-muted">Detected grid</span></div>
+            <div class="download-row"><button class="text-button" id="click-download" disabled>↓ Click audition</button><button class="text-button" id="grid-download" disabled>↓ Beat grid JSON</button></div>
+          </section>
+        </aside>
+
+        <div class="right-column">
+          <section class="panel edit-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Beat-aware editing</p><h2>Talk to your track</h2></div><div class="history-buttons"><button id="undo" class="button button-outline" disabled>↶ Undo</button><button id="redo" class="button button-outline" disabled>↷ Redo</button></div></div>
+            <div class="active-track-row"><label for="edit-track">Editing</label><select id="edit-track" class="select-control" disabled><option>Select a track</option></select><span class="command-status" id="edit-mode">Commands are applied on the current grid</span></div>
+            <div class="suggestions"><button class="suggestion" data-command="Cut beat 16–32 and repeat it twice">Cut & repeat</button><button class="suggestion" data-command="Fade out the last 8 beats">Fade out</button><button class="suggestion" data-command="Remove bar 5">Remove a bar</button></div>
+            <div class="chat-log" id="chat-log"><div class="chat-empty"><span class="chat-glyph">⌁</span><p>Describe an edit in beats or bars.</p><span>The agent will echo its exact range and timing before it applies the change.</span></div></div>
+            <form id="edit-form" class="composer"><textarea id="edit-input" rows="2" placeholder="Try “repeat the last bar twice”" disabled></textarea><button id="edit-submit" class="send-button" disabled aria-label="Send edit">↑</button></form>
+            <p class="subtle-note">Ranges use zero-based, half-open beat numbering. The grid is regenerated after each structural edit.</p>
+          </section>
+
+          <section class="panel sync-panel">
+            <div class="panel-heading"><div><p class="eyebrow">DJ tools</p><h2>Two-track sync</h2></div><span class="section-number">01 / 02</span></div>
+            <p class="panel-copy">Choose the master, then align the partner’s first downbeat at a master bar. The render uses pitch-preserving time stretch.</p>
+            <div class="sync-grid"><label>Master<select id="sync-master" class="select-control" disabled><option>Select master</option></select></label><label>Partner<select id="sync-partner" class="select-control" disabled><option>Select partner</option></select></label><label class="bar-input">Start at bar<input id="start-bar" class="text-control" type="number" min="1" value="33"></label><button class="button button-accent" id="sync-button" disabled>Align tracks <span>↗</span></button></div>
+            <div class="sync-result" id="sync-result" hidden><div class="result-head"><span class="result-dot"></span><span id="sync-summary">Sync render ready</span><a id="sync-download" class="text-button" href="#">↓ Download WAV</a></div><audio id="sync-player" controls></audio><div class="result-meta" id="sync-meta"></div></div>
+          </section>
+
+          <section class="panel recreate-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Audio → score → sound</p><h2>Recreate with synthesis</h2></div><span class="section-number">02 / 02</span></div>
+            <p class="panel-copy">Extract an approximate drum and pitched score, then play it in a self-contained Web Audio page. Your source recording is never embedded in the page.</p>
+            <div class="recreate-controls"><label>Source<select id="recreate-track" class="select-control" disabled><option>Select a track</option></select></label><label>Bars<input id="recreate-bars" class="text-control" type="number" min="2" max="16" value="4"></label><button class="button button-accent" id="recreate-button" disabled>Create playable page <span>↗</span></button></div>
+            <div id="recreation-result" class="recreation-result" hidden><div class="result-head"><span class="result-dot"></span><span>Playable page generated</span><a id="html-download" class="text-button" href="#" target="_blank" rel="noopener">Open page ↗</a><a id="score-download" class="text-button" href="#" download>Score JSON ↓</a></div><iframe id="recreation-frame" title="Generated Web Audio recreation" sandbox="allow-scripts allow-downloads"></iframe><form id="recreation-form" class="mini-composer"><input id="recreation-input" placeholder="Try “mute the drums” or “play it at 140”"><button class="button button-outline">Apply to score</button></form><div id="recreation-message" class="small-message"></div><p class="subtle-note">Onset and pitch extraction is a transparent DSP baseline. Listen and inspect the score before treating it as transcription.</p></div>
+          </section>
+        </div>
+      </div>
+      <footer><span>Built for musical timing you can verify.</span><span id="footer-status">Local demo · files stay on this machine</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[project]
+name = "soundverse-beat-agent"
+version = "0.1.0"
+description = "A chat-driven beat analysis, editing, sync, and Web Audio recreation demo"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.34",
+  "python-multipart>=0.0.20",
+  "python-dotenv>=1.0",
+  "numpy>=2.0",
+  "scipy>=1.14",
+  "soundfile>=0.13",
+]
+
+[project.optional-dependencies]
+eval = ["mir_eval>=0.8.2", "mido>=1.3"]
+neural = ["beat-this>=1.1.0"]
+
+[tool.uv]
+package = false
+

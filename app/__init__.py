@@ -1,0 +1,2 @@
+"""Beat Agent application package."""
+
